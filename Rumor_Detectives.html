@@ -227,7 +227,7 @@ ans:'misleading',best:[2],why:'Card C shows outdoor recess moves indoors on Mond
 rep:[['The school says outdoor recess moves indoors Monday and Tuesday. Recess isn’t canceled.',1],['Haha, recess isn’t canceled. You’ll believe anything.',0,'Making fun of someone makes them less likely to listen.'],['Recess is canceled Monday and Tuesday. Pass it on!',0,'That’s still not right. Indoor recess is still happening, so this starts a new rumor.']]},
 {room:'Robotics lab',who:'Priya',col:'#7b61c9',title:'The club cancellation',rumor:'The school is shutting down every after-school club! Pass it on.',
 ev:[['Club coordinator’s email','Monday, March 8. Tuesday’s robotics club meeting is canceled because the advisor is away. Robotics resumes next week. All other after-school clubs will meet as scheduled.','f'],['Student group chat','Someone said a club was canceled. Maybe the school is cutting all clubs.','s'],['Club calendar screenshot','Robotics — Tuesday: CANCELED. The screenshot shows only one row of the calendar.','p'],['A club member','My robotics advisor said we won’t meet this Tuesday. I haven’t heard anything about other clubs.','s']],
-ans:'misleading',best:[0],why:'Card A shows only Tuesday’s robotics meeting is canceled. Other clubs and future meetings are unchanged.',hint:'One club really was canceled. Which source covers every club, not just one?',
+ans:'contradicted',best:[0],why:'Card A says all other after-school clubs will meet as scheduled, and robotics is only off for one Tuesday. That directly conflicts with “every club is shutting down.”',hint:'The rumor is about every club. Which source says what is happening to all the clubs?',
 rep:[['Only Tuesday’s robotics meeting is canceled. Other clubs will meet as scheduled.',1],['Robotics is canceled. The other clubs are probably next.',0,'“Probably next” is a guess, not a fact.'],['Obviously fake. Nobody believes group chats.',0,'This brushes them off and doesn’t share what you found out.']]},
 {room:'Gym',who:'Marcus',col:'#e07b39',title:'The tournament mix-up',rumor:'Saturday’s basketball game got called off! The team isn’t playing this weekend.',
 ev:[['Team chat','Someone said Saturday’s game is off. Does that mean we’re eliminated?','s'],['Season schedule','Fake W Phony Basketball 2026 Season. Saturday, March 13: Fake W Phony vs. Oak Hill, 10 a.m., school gym.\nLast updated: 4 months ago','o'],['Fan’s message','I think if a game gets canceled, the team is out. That’s what happened in a different league once.','s'],['League coordinator’s update','Friday, March 12. This Saturday’s game is postponed because Oak Hill cannot travel. Both teams remain in the tournament. A new game date will be announced.','f']],
@@ -274,6 +274,8 @@ function drawHall(){
 
 const RS={confirmed:'So the rumor is true.',misleading:'So the rumor is part true, part wrong.',contradicted:'So the rumor is false.',unknown:'So we can’t tell yet whether the rumor is true.'};
 const CODE=['INDOOR','ROBOT','POSTPONED','PROPOSAL','ARCHIVE','SUPPLIER'];
+const ini=(s,d)=>{const m=(s||'').trim().match(/\p{L}/u);return m?m[0].toUpperCase():d};
+const pairCode=()=>`${CODE[cur]}-${ini(N.r,'R')}${ini(N.w,'W')}`;
 let TXT=false;
 let N={r:'',w:''};try{N=JSON.parse(localStorage.getItem('rdnames'))||N}catch(e){}
 const saveN=()=>{try{localStorage.setItem('rdnames',JSON.stringify(N))}catch(e){}};
@@ -354,8 +356,8 @@ function render(){
   h=`${hd(7,'Check your reply')}<p class="q">Which reply responds to the rumor kindly and only says what the evidence shows? Read all three, then tap the best one.</p><div class="replies">${r.map(k=>`<button type="button" data-r="${k}" ${st.rd?'disabled':''}>“${esc(c.rep[k][0])}”</button>`).join('')}</div><div class="act">${st.rw!=null?`<div class="fb bad">${esc(c.rep[st.rw][2])} Try another.</div>`:''}
   ${st.rd?`<div class="fb good">Yes. It’s accurate, it uses evidence, and it’s kind.</div>${cp(7,['7b) Circle Yes, Kind of, or No: was your reply like this one?'],'We finished Step 7b','p7b')}`:''}</div>`;
  } else h=`<div class="closed">Case closed</div><p class="q">Step 8</p>
-  <div class="act"><div class="do">Your code<div class="code">${CODE[cur]}</div></div>
-  ${cp(8,['Write the code in the Step 8 box, exactly as shown.','Turn all five cards face down and put them back in the envelope.','Hand your organizer to Ms. López.'],'','')}
+  <div class="act"><div class="do">Your code<div class="code">${pairCode()}</div></div>
+  ${cp(8,['Write the code in the Step 8 box, exactly as shown. It ends with your initials, so every pair’s code is different.','Turn all five cards face down and put them back in the envelope.','Hand your organizer to Ms. López.'],'','')}
   <div class="do">Next case? <b>Switch jobs:</b> ${WN()} will be the Reader and ${RN()} will be the Writer. The game switches your names for you. Get a new organizer and new cards from Ms. López. Then tap the button below to choose your next case.</div>
   <button class="go" data-a="next" type="button">${Object.keys(S.done).length>=C.length?'Finish':'Switch jobs and choose the next case'} →</button></div>`;
  h+=`<label class="opt"><input type="checkbox" id="txt" ${TXT?'checked':''}> Show card text on screen</label>`;
